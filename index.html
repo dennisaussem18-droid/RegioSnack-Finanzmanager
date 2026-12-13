@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RegioSnack Finanzmanager</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#0b1425;color:white;max-width:680px;margin:auto;padding:18px}section{background:#18283e;padding:18px;border-radius:16px;margin:14px 0}input,button,select{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #456;background:#101c30;color:white;font:inherit}button{background:#176d54;font-weight:bold}small,label{color:#bdcde0}strong{font-size:30px;color:#6de6ac}p{margin:10px 0}h2{font-size:20px}hr{border:0;border-top:1px solid #456}progress{width:100%;height:14px;accent-color:#6de6ac} .reserve{margin:8px 0 18px}.account-nav{display:flex;gap:8px;margin:12px 0}.account-nav button{background:#101c30;color:#d4dfeb}.account-nav button[aria-pressed=true]{background:#176d54;color:white}.linkbutton{background:#203d52}.checkline{display:flex;gap:10px;align-items:center;margin:10px 0}.checkline input{width:auto;min-width:19px;height:19px;margin:0;accent-color:#6de6ac}summary{cursor:pointer;color:#dce7f3;font-weight:600}details[open] summary{margin-bottom:12px}#subSaved:empty{display:none}</style><h1>RegioSnack Finanzmanager</h1><small>Version 3.5</small><nav class="account-nav" aria-label="Finanzmanager-Bereiche"><button type="button" id="mainTab" aria-pressed="true" aria-controls="mainPanel" onclick="showAccount(false)">Übersicht</button><button type="button" id="subTab" aria-pressed="false" aria-controls="subPanel" onclick="showAccount(true)">Fyrst-Unterkonto</button></nav><main><div id="mainPanel"><section><h2>Aktueller FYRST-Kontostand</h2><strong id="bank"></strong><p id="last"></p><hr><h2>Täglicher Kontoabgleich – 20 Uhr</h2><label>Neuen tatsächlichen Kontostand eingeben (€)</label><input id="balance" type="number" step=".01"><button onclick="balance()">Kontostand abgleichen & speichern</button><small>Oben steht ausschließlich das rechnerische FYRST-Guthaben. Jeden Abend gegen 20 Uhr den tatsächlichen Kontostand eingeben. Die Aufteilung unten aktualisiert sich automatisch. Nicht eingezahltes Bargeld wird nicht im Kontostand berücksichtigt.</small></section><section><h2>Bargeldeinzahlung auf FYRST</h2><input id="depositAmount" type="number" min="0.01" step=".01" placeholder="Gutgeschriebener Betrag (€)"><button onclick="deposit()">Bargeldeinzahlung speichern</button><small>Nur eintragen, wenn die Einzahlung noch nicht im letzten Kontoabgleich enthalten war.</small></section><section><h2>EC und Rechnungen</h2><input id="ec" type="number" min="0" step=".01" placeholder="EC-Geldeingang Sonntag (€)"><button onclick="income('ec','EC-Auszahlung')">EC-Geldeingang bestätigen</button><input id="invoice" type="number" min="0" step=".01" placeholder="Bezahlte Brötchenrechnung (€)"><button onclick="income('invoice','Rechnungseingang')">Rechnungseingang speichern</button></section><section><h2>Privatentnahme</h2><select id="source"><option value="bank">FYRST / private Kartenzahlung</option></select><input id="private" type="number" min="0" step=".01" placeholder="Betrag (€)"><button onclick="withdraw()">Privatentnahme speichern</button></section><section><h2>Monatliche Rücklagen</h2><small>Fortschritt im aktuellen Kalendermonat: bestätigte Überweisungen plus rechnerisch vorgemerktes Guthaben auf FYRST, nach Abzug von Warenreserve und geplantem Privatanteil. Vorgemerktes Geld ist noch nicht überwiesen; nicht erfasste Ausgaben können den Betrag verändern. Täglich gegen 20 Uhr mit FYRST abgleichen. Frühere Überweisungen ohne Aufteilung werden geschätzt.</small><label>Foodtruck-Miete</label><input id="c0" type="number" min="0" step=".01"><div class="reserve" id="reserve0"></div><label>Private Wohnungsmiete</label><input id="c1" type="number" min="0" step=".01"><div class="reserve" id="reserve1"></div><label>Krankenversicherung</label><input id="c2" type="number" min="0" step=".01"><div class="reserve" id="reserve2"></div><label>Strom Foodtruck</label><input id="c3" type="number" min="0" step=".01"><div class="reserve" id="reserve3"></div><input id="c4" type="hidden" value="0"><div id="reserve4" hidden></div><button onclick="costs()">Fixkosten speichern</button><hr><div class="reserve" aria-labelledby="taxTitle"><h3 id="taxTitle">Steuerrücklage</h3><small id="taxMonth"></small><progress id="taxProgress" max="100" value="0" aria-label="Steuerrücklage im laufenden Monat" hidden></progress><small id="taxMonthBreakdown"></small><p id="taxStatus" aria-live="polite"></p><details><summary>Steuerrücklage einstellen</summary><form onsubmit="event.preventDefault();saveTax()">
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RegioSnack Finanzmanager</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#0b1425;color:white;max-width:680px;margin:auto;padding:18px}section{background:#18283e;padding:18px;border-radius:16px;margin:14px 0}input,button,select{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #456;background:#101c30;color:white;font:inherit}button{background:#176d54;font-weight:bold}small,label{color:#bdcde0}strong{font-size:30px;color:#6de6ac}p{margin:10px 0}h2{font-size:20px}hr{border:0;border-top:1px solid #456}progress{width:100%;height:14px;accent-color:#6de6ac} .reserve{margin:8px 0 18px}.account-nav{display:flex;gap:8px;margin:12px 0}.account-nav button{background:#101c30;color:#d4dfeb}.account-nav button[aria-pressed=true]{background:#176d54;color:white}.linkbutton{background:#203d52}.checkline{display:flex;gap:10px;align-items:center;margin:10px 0}.checkline input{width:auto;min-width:19px;height:19px;margin:0;accent-color:#6de6ac}summary{cursor:pointer;color:#dce7f3;font-weight:600}details[open] summary{margin-bottom:12px}#subSaved:empty{display:none}</style><h1>RegioSnack Finanzmanager</h1><small>Version 3.6</small><nav class="account-nav" aria-label="Finanzmanager-Bereiche"><button type="button" id="mainTab" aria-pressed="true" aria-controls="mainPanel" onclick="showAccount(false)">Übersicht</button><button type="button" id="subTab" aria-pressed="false" aria-controls="subPanel" onclick="showAccount(true)">Fyrst-Unterkonto</button></nav><main><div id="mainPanel"><section><h2>Aktueller FYRST-Kontostand</h2><strong id="bank"></strong><p id="last"></p><hr><h2>Täglicher Kontoabgleich – 20 Uhr</h2><label>Neuen tatsächlichen Kontostand eingeben (€)</label><input id="balance" type="number" step=".01"><button onclick="balance()">Kontostand abgleichen & speichern</button><small>Oben steht ausschließlich das rechnerische FYRST-Guthaben. Jeden Abend gegen 20 Uhr den tatsächlichen Kontostand eingeben. Die Aufteilung unten aktualisiert sich automatisch. Nicht eingezahltes Bargeld wird nicht im Kontostand berücksichtigt.</small></section><section><h2>Bargeldeinzahlung auf FYRST</h2><input id="depositAmount" type="number" min="0.01" step=".01" placeholder="Gutgeschriebener Betrag (€)"><button onclick="deposit()">Bargeldeinzahlung speichern</button><small>Nur eintragen, wenn die Einzahlung noch nicht im letzten Kontoabgleich enthalten war.</small></section><section><h2>EC und Rechnungen</h2><input id="ec" type="number" min="0" step=".01" placeholder="EC-Geldeingang Sonntag (€)"><button onclick="income('ec','EC-Auszahlung')">EC-Geldeingang bestätigen</button><input id="invoice" type="number" min="0" step=".01" placeholder="Bezahlte Brötchenrechnung (€)"><button onclick="income('invoice','Rechnungseingang')">Rechnungseingang speichern</button></section><section><h2>Privatentnahme</h2><select id="source"><option value="bank">FYRST / private Kartenzahlung</option></select><input id="private" type="number" min="0" step=".01" placeholder="Betrag (€)"><button onclick="withdraw()">Privatentnahme speichern</button></section><section><h2>Monatliche Rücklagen</h2><small>Fortschritt im aktuellen Kalendermonat: bestätigte Überweisungen plus rechnerisch vorgemerktes Guthaben auf FYRST, nach Abzug von Warenreserve und geplantem Privatanteil. Vorgemerktes Geld ist noch nicht überwiesen; nicht erfasste Ausgaben können den Betrag verändern. Täglich gegen 20 Uhr mit FYRST abgleichen. Frühere Überweisungen ohne Aufteilung werden geschätzt.</small><label>Foodtruck-Miete</label><input id="c0" type="number" min="0" step=".01"><div class="reserve" id="reserve0"></div><label>Private Wohnungsmiete</label><input id="c1" type="number" min="0" step=".01"><div class="reserve" id="reserve1"></div><label>Krankenversicherung</label><input id="c2" type="number" min="0" step=".01"><div class="reserve" id="reserve2"></div><label>Strom Foodtruck</label><input id="c3" type="number" min="0" step=".01"><div class="reserve" id="reserve3"></div><input id="c4" type="hidden" value="0"><div id="reserve4" hidden></div><button onclick="costs()">Fixkosten speichern</button><hr><div class="reserve" aria-labelledby="taxTitle"><h3 id="taxTitle">Steuerrücklage</h3><small id="taxMonth"></small><progress id="taxProgress" max="100" value="0" aria-label="Steuerrücklage im laufenden Monat" hidden></progress><small id="taxMonthBreakdown"></small><p id="taxStatus" aria-live="polite"></p><details><summary>Steuerrücklage einstellen</summary><form onsubmit="event.preventDefault();saveTax()">
 <label for="taxTarget">Monatsziel für die Steuerrücklage (€)</label><input id="taxTarget" type="number" min="0" step=".01" inputmode="decimal" placeholder="260,00">
 <small>Startwert für RegioSnack: 260 € im Monat (60 € pro Woche) als Puffer für laufende Umsatzsteuer. Kein berechneter Steuerbetrag. Du kannst das Monatsziel ändern. 0 € schaltet den Vorschlag aus; leer übernimmt den Startwert.</small>
 <p><label for="taxSaved">Gesamte Steuerrücklage auf dem Unterkonto (€)</label><input id="taxSaved" type="number" min="0" step=".01" inputmode="decimal" placeholder="0,00"></p>
@@ -6,10 +6,12 @@
 <div id="subPanel" hidden>
 <section aria-labelledby="subTitle"><h2 id="subTitle">Fyrst-Unterkonto</h2><strong id="subBank" aria-live="polite"></strong><p id="subInfo"></p><small>Manuell geführt, ohne Verbindung zur Bank.</small></section>
 <section><h2>Umbuchung eintragen</h2><small>Nur Geld eintragen, das bereits auf dem Unterkonto angekommen ist und dort noch nicht erfasst wurde.</small><form id="subForm" onsubmit="event.preventDefault();transfer()">
-<label for="transfer">Überwiesener Betrag (€)</label><input id="transfer" type="number" inputmode="decimal" min="0.01" step=".01" required>
-<label for="transferPrivate">Davon Privatanteil (€)</label><input id="transferPrivate" type="number" inputmode="decimal" min="0" step=".01" placeholder="0,00">
-<label for="transferTax">Davon Steuerrücklage (€)</label><input id="transferTax" type="number" inputmode="decimal" min="0" step=".01" placeholder="0,00"><small>Nur der Rest zählt als Fixkostenrücklage.</small>
-<label class="checkline"><input id="bankAlready" type="checkbox">Im Hauptkonto schon abgezogen</label><button type="submit">Umbuchung speichern</button></form><p id="subSaved" role="status"></p></section>
+<label for="transfer">Überwiesener Betrag (€)</label><input id="transfer" type="number" inputmode="decimal" min="0.01" step=".01" required oninput="refreshTransfer()">
+<p id="transferBreakdown" aria-live="polite"></p>
+<details id="manualSplit"><summary>Aufteilung bei Bedarf ändern</summary><label class="checkline"><input id="manualCheck" type="checkbox" onchange="refreshTransfer()">Aufteilung von Hand festlegen</label>
+<label for="transferPrivate">Davon Privatanteil (€)</label><input id="transferPrivate" type="number" inputmode="decimal" min="0" step=".01" placeholder="0,00" disabled oninput="refreshTransfer()">
+<label for="transferTax">Davon Steuerrücklage (€)</label><input id="transferTax" type="number" inputmode="decimal" min="0" step=".01" placeholder="0,00" disabled oninput="refreshTransfer()"><small>Den Rest teilt die App weiterhin auf die Fixkosten auf.</small></details>
+<label class="checkline"><input id="bankAlready" type="checkbox" onchange="refreshTransfer()">Im Hauptkonto schon abgezogen</label><button type="submit">Umbuchung speichern</button></form><p id="subSaved" role="status"></p></section>
 <section><details id="subDetails"><summary>Tatsächlichen Unterkonto-Stand abgleichen</summary>
 <small>Den aktuellen Betrag aus der Fyrst-App übernehmen. Der Abgleich ersetzt den angezeigten Unterkonto-Stand und ändert das Hauptkonto nicht.</small><form onsubmit="event.preventDefault();reconcileSub()"><label for="subActual">Aktueller Stand (€)</label><input id="subActual" type="number" inputmode="decimal" step=".01" required><button type="submit">Unterkonto-Stand speichern</button></form></details></section>
 <section><h2>Neue Unterkonto-Buchungen</h2><div id="subHistory"></div></section></div></main><script>
@@ -19,6 +21,7 @@ function showAccount(isSub,focusTransfer=false){
  $('mainTab').setAttribute('aria-pressed',String(!isSub));$('subTab').setAttribute('aria-pressed',String(isSub));
  window.scrollTo(0,0);if(focusTransfer)$('transfer').focus();
 }
+const fixedNames=['Foodtruck-Miete','Wohnungsmiete','Krankenversicherung','Strom','Ohne Zuordnung'];
 const subOpeningType='Unterkonto-Startstand',subReconcileType='Unterkonto-Abgleich (Differenz)';
 const hasSubBalance=()=>Number.isSafeInteger(s.subBalance);
 function reconcileSub(){
@@ -34,7 +37,9 @@ function renderSub(){
  $('subBank').textContent=initialized?money(s.subBalance):'Noch nicht abgeglichen';
  $('subInfo').textContent=initialized?'Letzter Abgleich: '+s.subLast:'Einmal den aktuellen Stand aus der Fyrst-App eintragen.'+(pending?' Bereits neu erfasst: '+money(pending)+'.':'');
  const rows=s.history.filter(h=>h.subTransfer===true||h.type===subOpeningType||h.type===subReconcileType).slice().reverse().map(h=>{
-  const p=document.createElement('p');p.textContent=h.date+' · '+(h.subTransfer?'Umbuchung aufs Unterkonto':h.type)+' · '+money(h.amount)+splitNote(h);return p;
+  const p=document.createElement('p');p.textContent=h.date+' · '+(h.subTransfer?'Umbuchung aufs Unterkonto':h.type)+' · '+money(h.amount);
+  if(h.subTransfer&&Array.isArray(h.allocation)){const info=document.createElement('small');info.textContent=splitLabels(h.allocation,privatePart(h),taxPart(h));p.append(document.createElement('br'),info);}
+  else p.textContent+=splitNote(h);return p;
  });
  $('subHistory').replaceChildren(...rows);if(!rows.length)$('subHistory').textContent='Noch keine neuen Buchungen.';
 }
@@ -79,10 +84,20 @@ function saveRates(){
  }
  s.splitRates={goods,private:priv};save();msg.textContent='Prozentsätze gespeichert.';
 }
-function calc(){
- const rate=rates(),balance=s.initialized?Math.max(0,s.bank):0;
+function weightedSplit(total,weights){
+ const sum=weights.reduce((t,v)=>t+v,0);if(!sum)return [0,total,0];
+ const available=Math.min(total,sum);
+ const exact=weights.map(w=>available*w/sum),out=exact.map(Math.floor);
+ const ranking=exact.map((_,i)=>i).sort((a,b)=>(exact[b]-out[b])-(exact[a]-out[a])||a-b);
+ let cents=available-out.reduce((t,v)=>t+v,0);for(const i of ranking){if(cents>0){out[i]++;cents--;}}
+ out[1]+=total-available;
+ return out;
+}
+function calc(bankOverride=null){
+ const rate=rates(),known=s.initialized||bankOverride!==null;
+ const balance=known?Math.max(0,bankOverride??s.bank):0;
  const transfers=s.history.filter(h=>h.week===week()&&h.type==='Rücklagenüberweisung');
- const done=transfers.reduce((t,h)=>t+h.amount-privatePart(h)-taxPart(h),0);
+ const done=transfers.reduce((t,h)=>t+h.amount-privatePart(h)-taxPart(h)-(h.allocation?.[4]||0),0);
  const privateDone=transfers.reduce((t,h)=>t+privatePart(h),0);
  // Include completed transfers from this plan so confirming one doesn't repeat its private allocation.
  const currentPlanTransfers=transfers.filter(h=>h.splitPlan===true).reduce((t,h)=>t+h.amount,0);
@@ -92,19 +107,18 @@ function calc(){
  const taxWeekPaid=transfers.reduce((t,h)=>t+taxPart(h),0);
  const taxWeekGoal=Math.ceil((taxTarget??0)*12/52);
  const taxOpen=Math.min(Math.max(0,(taxTarget??0)-taxMonthPaid),Math.max(0,taxWeekGoal-taxWeekPaid));
- const basis=s.initialized?balance+currentPlanTransfers:0;
+ const basis=known?balance+currentPlanTransfers:0;
  const goodsGoal=Math.round(basis*rate.goods/100);
  const protectedAmount=Math.min(balance,goodsGoal);
- const tax=Math.min(balance-protectedAmount,taxOpen);
- const usable=balance-tax;
  const privateGoal=Math.min(basis-goodsGoal,Math.round(basis*rate.private/100));
- const priv=Math.min(usable-protectedAmount,Math.max(0,privateGoal-privateDone));
+ const privateOpen=Math.max(0,privateGoal-privateDone);
  const target=Math.ceil(s.costs.reduce((a,b)=>a+b,0)*12/52);
  const monthPaid=monthlySaved();
  const needs=s.costs.map((v,i)=>Math.max(0,v-monthPaid[i]));
  const remaining=Math.min(Math.max(0,target-done),needs.reduce((a,b)=>a+b,0));
- const fixes=Math.min(remaining,usable-protectedAmount-priv);
- return {rate,balance,basis,goodsGoal,protectedAmount,privateGoal,privateDone,priv,done,remaining,fixes,taxTarget,taxSaved,taxMonthPaid,taxWeekGoal,taxOpen,tax,usable,rec:priv+fixes+tax,monthPaid,needs};
+ const weights=[taxOpen,remaining,privateOpen],rec=Math.min(balance-protectedAmount,taxOpen+remaining+privateOpen);
+ const [tax,fixes,priv]=weightedSplit(rec,weights);
+ return {rate,balance,basis,goodsGoal,protectedAmount,privateGoal,privateDone,priv,done,remaining,fixes,taxTarget,taxSaved,taxMonthPaid,taxWeekGoal,taxOpen,tax,rec,monthPaid,needs,weights};
 }
 function renderReserves(r){
  const planned=allocate(r.fixes,r.needs);
@@ -113,36 +127,61 @@ function renderReserves(r){
   $('reserve'+i).innerHTML='<small>Rechnerisch gedeckt: '+money(v+planned[i])+' / '+money(goal)+'</small><progress max="100" value="'+p+'"></progress><small>Überwiesen: '+money(v)+' · Vorgemerkt: '+money(planned[i])+'</small><p>Noch benötigt: '+money(Math.max(0,goal-v-planned[i]))+'</p>';
  });
 }
+function splitLabels(allocation,priv,tax){
+ return [...allocation.map((v,i)=>[fixedNames[i],v]),['Steuern',tax],['Privat',priv]].filter(([,v])=>v>0).map(([name,v])=>name+': '+money(v)).join(' · ');
+}
+function transferPlan(v,already,manual){
+ const prior=already&&s.initialized&&Number.isSafeInteger(s.bank+v)?s.bank+v:!s.initialized?v:null;
+ const r=calc(prior);
+ const [autoTax, , autoPriv]=weightedSplit(v,r.weights);
+ const tax=manual?val('transferTax'):autoTax,priv=manual?val('transferPrivate'):autoPriv;
+ if(!Number.isSafeInteger(priv)||priv<0||!Number.isSafeInteger(tax)||tax<0||priv+tax>v||!Number.isSafeInteger(taxOnSub()+tax))return null;
+ const rest=v-priv-tax, toFix=Math.min(rest,r.needs.reduce((sum,n)=>sum+n,0));
+ const allocation=allocate(toFix,r.needs);allocation[4]+=rest-toFix;
+ return {tax,priv,allocation};
+}
+function refreshTransfer(){
+ const v=val('transfer'),manual=$('manualCheck').checked,already=$('bankAlready').checked;
+ $('transferPrivate').disabled=!manual;$('transferTax').disabled=!manual;
+ if(!Number.isSafeInteger(v)||v<=0){
+  if(!manual){$('transferPrivate').value='';$('transferTax').value='';}
+  $('transferBreakdown').textContent='Gib den Gesamtbetrag ein. Die App zeigt dir die Aufteilung vor dem Speichern.';return;
+ }
+ const p=transferPlan(v,already,manual);
+ if(p&&!manual){$('transferPrivate').value=(p.priv/100).toFixed(2);$('transferTax').value=(p.tax/100).toFixed(2);}
+ $('transferBreakdown').textContent=p?splitLabels(p.allocation,p.priv,p.tax):'Privatanteil und Steuern dürfen zusammen nicht höher als der Gesamtbetrag sein.';
+}
 function prepareTransfer(){
  const r=calc();if(!r.rec)return;
  $('transfer').value=(r.rec/100).toFixed(2);
  $('transferPrivate').value=(r.priv/100).toFixed(2);
  $('transferTax').value=(r.tax/100).toFixed(2);
- $('bankAlready').checked=false;
- showAccount(true,true);
+ $('bankAlready').checked=false;$('manualCheck').checked=false;$('manualSplit').open=false;
+ refreshTransfer();showAccount(true,true);
 }
 function transfer(){
- const v=val('transfer'),priv=val('transferPrivate'),tax=val('transferTax'),already=$('bankAlready').checked;
+ const v=val('transfer'),already=$('bankAlready').checked;
  if(!Number.isSafeInteger(v)||v<=0||(!already&&!ready()))return;
- if(!Number.isSafeInteger(priv)||priv<0||!Number.isSafeInteger(tax)||tax<0||priv+tax>v||!Number.isSafeInteger(taxOnSub()+tax)){$('subSaved').textContent='Privatanteil und Steuerrücklage dürfen zusammen nicht höher als die Umbuchung sein.';return;}
+ const plan=transferPlan(v,already,$('manualCheck').checked);
+ if(!plan){$('subSaved').textContent='Privatanteil und Steuerrücklage dürfen zusammen nicht höher als die Umbuchung sein.';return;}
+ const {tax,priv,allocation}=plan;
  const updated=(hasSubBalance()?s.subBalance:s.subPending||0)+v;
  if(!Number.isSafeInteger(updated)||(!already&&!Number.isSafeInteger(s.bank-v)))return;
- if(!confirm(money(v)+' als erfolgte Umbuchung erfassen (davon privat '+money(priv)+', Steuern '+money(tax)+')? '+(already?'Das Hauptkonto bleibt unverändert.':'Der Betrag wird im Hauptkonto abgezogen.')))return;
+ if(!confirm(money(v)+' als erfolgte Umbuchung erfassen?\n'+splitLabels(allocation,priv,tax)+'\n'+(already?'Das Hauptkonto bleibt unverändert.':'Der Betrag wird im Hauptkonto abgezogen.')))return;
  if(!already)s.bank-=v;
  if(hasSubBalance())s.subBalance=updated;else s.subPending=updated;
- const needs=calc().needs,weights=needs.some(x=>x>0)?needs:s.costs;
  log('Rücklagenüberweisung',v);
- Object.assign(s.history.at(-1),{allocation:allocate(v-priv-tax,weights),subTransfer:true,privateAmount:priv,taxAmount:tax,splitPlan:true});
+ Object.assign(s.history.at(-1),{allocation,subTransfer:true,privateAmount:priv,taxAmount:tax,splitPlan:true});
  if(tax){s.taxSaved=taxOnSub()+tax;loadTax();}
- $('transfer').value='';$('transferPrivate').value='';$('transferTax').value='';$('bankAlready').checked=false;save();$('subSaved').textContent=money(v)+' aufs Unterkonto gebucht.';
+ $('transfer').value='';$('transferPrivate').value='';$('transferTax').value='';$('bankAlready').checked=false;$('manualCheck').checked=false;$('manualSplit').open=false;save();$('subSaved').textContent=money(v)+' aufs Unterkonto gebucht.';
 }function render(){
- const r=calc();renderReserves(r);renderSub();
+ const r=calc();renderReserves(r);renderSub();refreshTransfer();
  $('bank').textContent=s.initialized?money(s.bank):'Noch nicht eingegeben';
  $('last').textContent=s.last?'Letzter Abgleich: '+s.last:'';
  $('allocationBase').textContent=s.initialized?'Berechnungsbasis: '+money(r.basis)+(r.basis>r.balance?' (inklusive bereits erfasster Umbuchungen dieses Wochenplans).':'.'):'Noch kein Kontostand gespeichert.';
  $('taxMonth').textContent=r.taxTarget===0?'Steuervorschlag ausgeschaltet.':'Rechnerisch gedeckt: '+money(r.taxMonthPaid+r.tax)+' / '+money(r.taxTarget);
  $('taxMonthBreakdown').textContent=r.taxTarget===0?'':'Überwiesen: '+money(r.taxMonthPaid)+' · Vorgemerkt: '+money(r.tax);
- $('taxStatus').textContent=(r.taxTarget===0?'':'Wochenziel: '+money(r.taxWeekGoal)+'. Noch für die Umbuchung vorgeschlagen: '+money(r.tax)+'.'+(r.taxOpen>r.tax?' Nach der Warenreserve fehlen fürs Wochenziel noch '+money(r.taxOpen-r.tax)+'.':''));
+ $('taxStatus').textContent=(r.taxTarget===0?'':'Wochenziel: '+money(r.taxWeekGoal)+'. Noch für die Umbuchung vorgeschlagen: '+money(r.tax)+'.'+(r.taxOpen>r.tax?' Zum Steuer-Wochenziel fehlen danach noch '+money(r.taxOpen-r.tax)+'.':''));
  $('taxStatus').textContent+=(r.taxTarget===0?'':' ')+'Insgesamt auf dem Unterkonto für Steuern erfasst: '+money(r.taxSaved)+'.';
  $('taxProgress').hidden=!(r.taxTarget>0);
  $('taxProgress').value=r.taxTarget>0?Math.min(100,(r.taxMonthPaid+r.tax)/r.taxTarget*100):0;
